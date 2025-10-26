@@ -62,10 +62,13 @@ app.get("/*", (c) => {
 });
 
 app.post("/*", async (c) => {
-  const body = await c.req.json();
-  const result = await query(body.query);
-  console.log("Query result:", result);
-  return c.json(result);
+  try {
+    const body = await c.req.json();
+    const result = await query(body.query);
+    return c.json({ result });
+  } catch (error) {
+    return c.json({ error: error.message }, 400);
+  }
 });
 
 export default app;
