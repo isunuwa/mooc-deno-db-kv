@@ -37,9 +37,9 @@ const query = async (query) => {
     max: 2,
     host: "database.cs.aalto.fi",
     port: 54321,
-    database: Number(Deno.env.get("TODO_DATABASE")),
-    username: Deno.env.get("TODO_USER"),
-    password: Deno.env.get("TODO_PASSWORD"),
+    database: Deno.env.get("DB_NAME"),
+    username: Deno.env.get("DB_USER"),
+    password: Deno.env.get("DB_PASS"),
   });
   return await sql.unsafe(query);
 };
