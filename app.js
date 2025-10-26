@@ -1,27 +1,71 @@
 import { Hono } from "@hono/hono";
-import { cors } from "@hono/hono/cors";
-import * as feedbackRepository from "./repositories/feedbackRepository.js";
+import postgres from "postgres";
+
+const BANNED_WORDS = [
+  "delete",
+  "update",
+  "insert",
+  "drop",
+  "alter",
+  "create",
+  "truncate",
+  "replace",
+  "merge",
+  "grant",
+  "revoke",
+  "transaction",
+  "commit",
+  "rollback",
+  "savepoint",
+  "lock",
+  "execute",
+  "call",
+  "do",
+  "set",
+  "comment",
+];
+
+const query = async (query) => {
+  // check that the query does not do data manipulation
+  for (const word of BANNED_WORDS) {
+    if (query.toLowerCase().includes(word)) {
+      throw new Error(`You cannot ${word} data`);
+    }
+  }
+
+  const sql = postgres({
+    max: 2,
+    host: "database.cs.aalto.fi",
+    port: 54321,
+    database: "TODO_DATABASE",
+    username: "TODO_USERNAME",
+    password: "TODO_PASSWORD",
+  });
+  return await sql.unsafe(query);
+};
 
 const app = new Hono();
-app.use("/*", cors());
 
-app.get("/", (c) => {
-  return c.json({ message: "Hello, World!" });
+app.get("/*", (c) => {
+  return c.html(`
+    <html>
+      <head>
+        <title>Hello, world!</title>
+      </head>
+      <body>
+        <h1>Hello, world!</h1>
+        <p>To use this, make a POST with a JSON document in the request body. The query property of the JSON document will be used to query a database.</p>
+        <p>There are no tables though, so you can only do simple queries like "SELECT 1 + 1".</p>
+      </body>
+    </html>
+    `);
 });
 
-// GET /feedbacks/:value
-app.get("/feedbacks/:value", async (c) => {
-  const value = c.req.param("value");
-  const count = await feedbackRepository.getFeedbackCount(value);
-  return c.json({ count });
-});
-
-// POST /feedbacks/:value
-app.post("/feedbacks/:value", async (c) => {
-  const value = c.req.param("value");
-  const count = await feedbackRepository.incrementFeedback(value);
-
-  return c.json({ count });
+app.post("/*", async (c) => {
+  const body = await c.req.json();
+  const result = await query(body.query);
+  console.log("Query result:", result);
+  return c.json(result);
 });
 
 export default app;

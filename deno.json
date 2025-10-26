@@ -6,9 +6,7 @@
   },
   "deploy": {
     "project": "badcdab0-ab83-47aa-b50c-357d6bcef0fb",
-    "exclude": [
-      "**/node_modules"
-    ],
+    "exclude": ["**/node_modules"],
     "include": [],
     "entrypoint": "app.js"
   }
